@@ -1,0 +1,6 @@
+<Solution>
+  <Project Path="BillingPlatform.API/BillingPlatform.API.csproj" />
+  <Project Path="BillingPlatform.Application/BillingPlatform.Application.csproj" />
+  <Project Path="BillingPlatform.Domain/BillingPlatform.Domain.csproj" />
+  <Project Path="BillingPlatform.Infrastructure/BillingPlatform.Infrastructure.csproj" />
+</Solution>

@@ -1,0 +1,8 @@
+{
+  "name": "Billing_Invoice_Platform",
+  "version": "1.0.0",
+  "private": true,
+  "scripts": {
+    "install": "echo \"Dependencies installed\""
+  }
+}
