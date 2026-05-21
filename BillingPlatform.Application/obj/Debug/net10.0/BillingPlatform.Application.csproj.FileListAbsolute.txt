@@ -39,6 +39,7 @@ D:\Fresher_IP\Subscription-Billing-Invoicing-Platform-main\BillingPlatform.Appli
 D:\Fresher_IP\Subscription-Billing-Invoicing-Platform-main\BillingPlatform.Application\obj\Debug\net10.0\BillingPlatform.Application.AssemblyInfoInputs.cache
 D:\Fresher_IP\Subscription-Billing-Invoicing-Platform-main\BillingPlatform.Application\obj\Debug\net10.0\BillingPlatform.Application.AssemblyInfo.cs
 D:\Fresher_IP\Subscription-Billing-Invoicing-Platform-main\BillingPlatform.Application\obj\Debug\net10.0\BillingPlatform.Application.csproj.CoreCompileInputs.cache
+D:\Fresher_IP\Subscription-Billing-Invoicing-Platform-main\BillingPlatform.Application\obj\Debug\net10.0\BillingPlatform.Application.sourcelink.json
 D:\Fresher_IP\Subscription-Billing-Invoicing-Platform-main\BillingPlatform.Application\obj\Debug\net10.0\BillingP.068D67C1.Up2Date
 D:\Fresher_IP\Subscription-Billing-Invoicing-Platform-main\BillingPlatform.Application\obj\Debug\net10.0\BillingPlatform.Application.dll
 D:\Fresher_IP\Subscription-Billing-Invoicing-Platform-main\BillingPlatform.Application\obj\Debug\net10.0\refint\BillingPlatform.Application.dll

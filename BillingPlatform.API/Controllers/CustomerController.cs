@@ -36,15 +36,15 @@ public class CustomerController : BaseController
     [AllowAnonymous]
     public async Task<IActionResult> Register([FromBody] CustomerRegistrationRequest request)
     {
-        try
-        {
+        // try
+        // {
             var result = await _customerService.RegisterAsync(request);
             return Ok(result);
-        }
-        catch (Exception ex)
-        {
-            return BadRequest(new { message = ex.Message });
-        }
+        // }
+        // catch (Exception ex)
+        // {
+        //     return BadRequest(new { message = ex.Message });
+        // }
     }
     // ---------------------------------
 
@@ -53,57 +53,60 @@ public class CustomerController : BaseController
     /// Company auto-populated from Tenant.Name if not provided
     /// </summary>
     [HttpPost]
+    [Authorize(Policy = "AdminOnly")]
     public async Task<IActionResult> CreateCustomer(
         [FromBody] CreateCustomerRequest request)
     {
-        try
-        {
-            var userType = User.FindFirst("UserType")?.Value;
-            if(userType != "Admin")
-                return NotFound(new { message = "Illegal Entry" });
+        // try
+        // {
+            // var userType = User.FindFirst("UserType")?.Value;
+            // if(userType != "Admin")
+            //     return Unauthorized(new { message = "Illegal Entry" });
             // TenantId from token — tenant isolation enforced
             var TenantId = GetTenantIdFromToken();
             var result = await _customerService.CreateCustomerAsync(request , TenantId);
             return Ok(result);
-        }
-        catch (Exception ex)
-        {
-            return BadRequest(new { message = ex.Message });
-        }
+        // }
+        // catch (Exception ex)
+        // {
+        //     return BadRequest(new { message = ex.Message });
+        // }
     }
 
     /// <summary>
     /// Get all customers for the logged-in admin's tenant
     /// </summary>
     [HttpGet]
+    [Authorize(Policy = "AdminOnly")]
     public async Task<IActionResult> GetCustomers()
     {
-        try
-        {
-            var userType = User.FindFirst("UserType")?.Value;
-            if(userType != "Admin")
-                return NotFound(new { message = "Illegal Entry" });
+        // try
+        // // {
+        //     var userType = User.FindFirst("UserType")?.Value;
+        //     if(userType != "Admin")
+        //         return Forbid(/*new { message = "Illegal Entry" }*/);
             var tenantId = GetTenantIdFromToken();
             var result = await _customerService.GetCustomersByTenantAsync(tenantId);
             return Ok(result);
-        }
-        catch (Exception ex)
-        {
-            return BadRequest(new { message = ex.Message });
-        }
+        // }
+        // catch (Exception ex)
+        // {
+        //     return BadRequest(new { message = ex.Message });
+        // }
     }
 
     /// <summary>
     /// Get customer by ID
     /// </summary>
     [HttpGet("{customerId}")]
+    [Authorize(Policy = "AdminOnly")]
     public async Task<IActionResult> GetCustomerById(Guid customerId)
     {
-        try
-        {
-            var userType = User.FindFirst("UserType")?.Value;
-            if(userType != "Admin")
-                return NotFound(new { message = "Illegal Entry" });
+        // try
+        // {
+            // var userType = User.FindFirst("UserType")?.Value;
+            // if(userType != "Admin")
+            //     return NotFound(new { message = "Illegal Entry" });
             var tenantId = GetTenantIdFromToken(); // change by vel
             var result = await _customerService.GetCustomerByIdAsync(customerId);
             if (result == null )
@@ -111,22 +114,22 @@ public class CustomerController : BaseController
             if (tenantId != result.TenantId)
                 return NotFound(new { message = "Customer not found " });
             return Ok(result);
-        }
-        catch (Exception ex)
-        {
-            return BadRequest(new { message = ex.Message });
-        }
+        // }
+        // catch (Exception ex)
+        // {
+        //     return BadRequest(new { message = ex.Message });
+        // }
     }
 
     /// <summary>
     /// Update customer — customer can update their own profile, admin can update any customer
     /// </summary>
     [HttpPut("{customerId}")]
-    public async Task<IActionResult> UpdateCustomer(
+        public async Task<IActionResult> UpdateCustomer(
         Guid customerId, [FromBody] UpdateCustomerRequest request)
     {
-        try
-        {
+        // try
+        // {
             var userType = User.FindFirst("UserType")?.Value;
             var tenantId = GetTenantIdFromToken();
             
@@ -162,24 +165,25 @@ public class CustomerController : BaseController
             {
                 return NotFound(new { message = "Illegal Entry" });
             }
-        }
-        catch (Exception ex)
-        {
-            return BadRequest(new { message = ex.Message });
-        }
+        //}
+        // catch (Exception ex)
+        // {
+        //     return BadRequest(new { message = ex.Message });
+        // }
     }
 
     /// <summary>
     /// Deactivate a customer — soft delete, does not affect existing subscriptions/invoices
     /// </summary>
     [HttpPatch("{customerId}/deactivate")]
+    [Authorize(Policy = "AdminOnly")]
     public async Task<IActionResult> DeactivateCustomer(Guid customerId)
     {
-        try
-        {
-            var userType = User.FindFirst("UserType")?.Value;
-            if(userType != "Admin")
-                return NotFound(new { message = "Illegal Entry" });
+        // try
+        // {
+            // var userType = User.FindFirst("UserType")?.Value;
+            // if(userType != "Admin")
+            //     return NotFound(new { message = "Illegal Entry" });
             
             var adminId = GetAdminIdFromToken();
             var tenantId = GetTenantIdFromToken();
@@ -191,24 +195,25 @@ public class CustomerController : BaseController
             var result = await _customerService.DeactivateCustomerAsync(
                 customerId, adminId, tenantId);
             return Ok(new { message = "Customer deactivated successfully.", data = result });
-        }
-        catch (Exception ex)
-        {
-            return BadRequest(new { message = ex.Message });
-        }
+        // }
+        // catch (Exception ex)
+        // {
+        //     return BadRequest(new { message = ex.Message });
+        // }
     }
 
     /// <summary>
     /// Reactivate a customer
     /// </summary>
     [HttpPatch("{customerId}/reactivate")]
+    [Authorize(Policy = "AdminOnly")]
     public async Task<IActionResult> ReactivateCustomer(Guid customerId)
     {
-        try
-        {
-            var userType = User.FindFirst("UserType")?.Value;
-            if(userType != "Admin")
-                return NotFound(new { message = "Illegal Entry" });
+        // try
+        // {
+            // var userType = User.FindFirst("UserType")?.Value;
+            // if(userType != "Admin")
+            //     return NotFound(new { message = "Illegal Entry" });
             
             var adminId = GetAdminIdFromToken();
             var tenantId = GetTenantIdFromToken();
@@ -220,10 +225,10 @@ public class CustomerController : BaseController
             var result = await _customerService.ReactivateCustomerAsync(
                 customerId, adminId, tenantId);
             return Ok(new { message = "Customer reactivated successfully.", data = result });
-        }
-        catch (Exception ex)
-        {
-            return BadRequest(new { message = ex.Message });
-        }
+        //}
+        // catch (Exception ex)
+        // {
+        //     return BadRequest(new { message = ex.Message });
+        // }
     }
 }

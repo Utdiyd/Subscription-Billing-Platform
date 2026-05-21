@@ -4,6 +4,7 @@ using BillingPlatform.Application.Interfaces;
 using BillingPlatform.Domain.Entities;
 using BillingPlatform.Domain.Enums;
 using BillingPlatform.Domain.Interfaces;
+using BillingPlatform.Domain.DTOs;
 
 namespace BillingPlatform.Application.Services;
 
@@ -61,6 +62,16 @@ public class TenantService : ITenantService
         var tenants = await _tenantRepository.GetAllAsync();
         return tenants.Select(MapToResponse);
     }
+
+
+    public async Task<IEnumerable<GetTenantIdNameDTO>> GetTenantIdNames()
+    {
+        var tenants = await _tenantRepository.GetNameIdFromTenant();
+        return tenants.Select(MapToResponseNameId);
+    }
+
+
+
 
     public async Task<TenantResponse> UpdateTenantAsync(
         Guid tenantId, UpdateTenantRequest request)
@@ -184,5 +195,11 @@ public class TenantService : ITenantService
         Description = tenant.Description,
         IsActive = tenant.IsActive,
         CreatedAt = tenant.CreatedAt
+    };
+
+    private GetTenantIdNameDTO MapToResponseNameId(GetTenantIdName tenant) => new GetTenantIdNameDTO
+    {
+        Tenant_Id = tenant.Tenant_Id,
+        Name = tenant.Name
     };
 }

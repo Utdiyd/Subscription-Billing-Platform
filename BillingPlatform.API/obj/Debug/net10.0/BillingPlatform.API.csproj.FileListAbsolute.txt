@@ -539,6 +539,7 @@ D:\Fresher_IP\Subscription-Billing-Invoicing-Platform-main\BillingPlatform.API\o
 D:\Fresher_IP\Subscription-Billing-Invoicing-Platform-main\BillingPlatform.API\obj\Debug\net10.0\BillingPlatform.API.csproj.CoreCompileInputs.cache
 D:\Fresher_IP\Subscription-Billing-Invoicing-Platform-main\BillingPlatform.API\obj\Debug\net10.0\BillingPlatform.API.MvcApplicationPartsAssemblyInfo.cs
 D:\Fresher_IP\Subscription-Billing-Invoicing-Platform-main\BillingPlatform.API\obj\Debug\net10.0\BillingPlatform.API.MvcApplicationPartsAssemblyInfo.cache
+D:\Fresher_IP\Subscription-Billing-Invoicing-Platform-main\BillingPlatform.API\obj\Debug\net10.0\BillingPlatform.API.sourcelink.json
 D:\Fresher_IP\Subscription-Billing-Invoicing-Platform-main\BillingPlatform.API\obj\Debug\net10.0\rjimswa.dswa.cache.json
 D:\Fresher_IP\Subscription-Billing-Invoicing-Platform-main\BillingPlatform.API\obj\Debug\net10.0\rjsmrazor.dswa.cache.json
 D:\Fresher_IP\Subscription-Billing-Invoicing-Platform-main\BillingPlatform.API\obj\Debug\net10.0\rjsmcshtml.dswa.cache.json

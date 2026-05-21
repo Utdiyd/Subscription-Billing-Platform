@@ -2,6 +2,7 @@ using BillingPlatform.Domain.Entities;
 using BillingPlatform.Domain.Interfaces;
 using BillingPlatform.Infrastructure.Persistence;
 using Microsoft.EntityFrameworkCore;
+using BillingPlatform.Domain.DTOs;
 
 namespace BillingPlatform.Infrastructure.Repositories;
 
@@ -24,4 +25,19 @@ public class TenantRepository : GenericRepository<Tenant>, ITenantRepository
         return await _context.Tenants
             .AnyAsync(t => t.Tenant_Id == tenantId);
     }
+
+    // Function for getting the name and then the ID only for the tenant . 
+
+    
+    public async Task<IEnumerable<GetTenantIdName>> GetNameIdFromTenant()
+{
+    return await _context.Tenants
+        .Select(t => new GetTenantIdName
+        {
+            Tenant_Id = t.Tenant_Id,
+            Name = t.Name
+        })
+        .ToListAsync();
+}
+
 }

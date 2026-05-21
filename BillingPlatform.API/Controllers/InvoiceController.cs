@@ -1,6 +1,7 @@
 using BillingPlatform.Application.DTOs.Requests;
 using BillingPlatform.Application.Interfaces;
 using Microsoft.AspNetCore.Mvc;
+using Microsoft.AspNetCore.Authorization;
 
 namespace BillingPlatform.API.Controllers;
 
@@ -18,37 +19,39 @@ public class InvoiceController : BaseController
     /// Idempotent — will not create duplicate for same billing period
     /// </summary>
     [HttpPost("generate")]
+    [Authorize(Policy = "AdminOnly")]
     public async Task<IActionResult> GenerateInvoice(
         [FromBody] GenerateInvoiceRequest request)
     {
-        try
-        {
-            var userType = User.FindFirst("UserType")?.Value;
-            if(userType != "Admin")
-                return NotFound(new { message = "Illegal Entry" });
+        // try
+        // {
+            // var userType = User.FindFirst("UserType")?.Value;
+            // if(userType != "Admin")
+            //     return NotFound(new { message = "Illegal Entry" });
             
             request.TenantId = GetTenantIdFromToken();
             request.GeneratedByAdminId = GetAdminIdFromToken();
             var result = await _invoiceService.GenerateInvoiceAsync(request);
             return Ok(result);
-        }
-        catch (Exception ex)
-        {
-            return BadRequest(new { message = ex.Message });
-        }
+        // }
+        // catch (Exception ex)
+        // {
+        //     return BadRequest(new { message = ex.Message });
+        // }
     }
 
     /// <summary>
     /// Get invoice by ID
     /// </summary>
     [HttpGet("{invoiceId}")]
+    [Authorize(Policy = "AdminOnly")]
     public async Task<IActionResult> GetInvoiceById(Guid invoiceId)
     {
-        try
-        {
-            var userType = User.FindFirst("UserType")?.Value;
-            if(userType != "Admin")
-                return NotFound(new { message = "Illegal Entry" });
+        // try
+        // {
+            // var userType = User.FindFirst("UserType")?.Value;
+            // if(userType != "Admin")
+            //     return NotFound(new { message = "Illegal Entry" });
             
             var tenantId = GetTenantIdFromToken(); 
             var result = await _invoiceService.GetInvoiceByIdAsync(invoiceId);
@@ -57,24 +60,25 @@ public class InvoiceController : BaseController
             if (tenantId != result.TenantId)
                 return NotFound(new { message = "Invoice Can't able to see by this login" });
             return Ok(result);
-        }
-        catch (Exception ex)
-        {
-            return BadRequest(new { message = ex.Message });
-        }
+        //}
+        // catch (Exception ex)
+        // {
+        //     return BadRequest(new { message = ex.Message });
+        // }
     }
 
     /// <summary>
     /// Get invoice by invoice number e.g. INV-20250428-ABC12345
     /// </summary>
     [HttpGet("number/{invoiceNumber}")]
+    [Authorize(Policy = "AdminOnly")]
     public async Task<IActionResult> GetInvoiceByNumber(string invoiceNumber)
     {
-        try
-        {
-            var userType = User.FindFirst("UserType")?.Value;
-            if(userType != "Admin")
-                return NotFound(new { message = "Illegal Entry" });
+        // try
+        // {
+            // var userType = User.FindFirst("UserType")?.Value;
+            // if(userType != "Admin")
+            //     return NotFound(new { message = "Illegal Entry" });
             
             var tenantId = GetTenantIdFromToken(); 
             var result = await _invoiceService.GetInvoiceByNumberAsync(invoiceNumber);
@@ -83,24 +87,25 @@ public class InvoiceController : BaseController
             if (tenantId != result.TenantId)
                 return NotFound(new { message = "Invoice Can't able to see by this login" });
             return Ok(result);
-        }
-        catch (Exception ex)
-        {
-            return BadRequest(new { message = ex.Message });
-        }
+        // }
+        // catch (Exception ex)
+        // {
+        //     return BadRequest(new { message = ex.Message });
+        // }
     }
 
     /// <summary>
     /// Get all invoices for a customer — billing history
     /// </summary>
     [HttpGet("customer/{customerId}")]
+    [Authorize(Policy = "AdminOnly")]
     public async Task<IActionResult> GetByCustomer(Guid customerId)
     {
-        try
-        {
-            var userType = User.FindFirst("UserType")?.Value;
-            if(userType != "Admin")
-                return NotFound(new { message = "Illegal Entry" });
+        // try
+        // {
+            // var userType = User.FindFirst("UserType")?.Value;
+            // if(userType != "Admin")
+            //     return NotFound(new { message = "Illegal Entry" });
             
             var tenantId = GetTenantIdFromToken();
             var result = await _invoiceService.GetInvoicesByCustomerAsync(customerId);
@@ -111,24 +116,25 @@ public class InvoiceController : BaseController
             if (!filteredInvoices.Any())
                 return NotFound(new { message = "No invoices access for this tenant." });
             return Ok(filteredInvoices);
-        }
-        catch (Exception ex)
-        {
-            return BadRequest(new { message = ex.Message });
-        }
+        //}
+        // catch (Exception ex)
+        // {
+        //     return BadRequest(new { message = ex.Message });
+        // }
     }
 
     /// <summary>
     /// Get all invoices for a subscription
     /// </summary>
     [HttpGet("subscription/{subscriptionId}")]
+    [Authorize(Policy = "AdminOnly")]
     public async Task<IActionResult> GetBySubscription(Guid subscriptionId)
     {
-        try
-        {
-            var userType = User.FindFirst("UserType")?.Value;
-            if(userType != "Admin")
-                return NotFound(new { message = "Illegal Entry" });
+        // try
+        // {
+            // var userType = User.FindFirst("UserType")?.Value;
+            // if(userType != "Admin")
+            //     return NotFound(new { message = "Illegal Entry" });
             
             var tenantId = GetTenantIdFromToken();
             var result = await _invoiceService
@@ -140,11 +146,11 @@ public class InvoiceController : BaseController
             if (!filteredInvoices.Any())
                 return NotFound(new { message = "No invoices access for this tenant." });
             return Ok(result);
-        }
-        catch (Exception ex)
-        {
-            return BadRequest(new { message = ex.Message });
-        }
+        // }
+        // catch (Exception ex)
+        // {
+        //     return BadRequest(new { message = ex.Message });
+        // }
     }
 
     /// <summary>
@@ -152,14 +158,15 @@ public class InvoiceController : BaseController
     /// Writes InvoiceAudit log
     /// </summary>
     [HttpPost("payment")]
+    [Authorize(Policy = "AdminOnly")]
     public async Task<IActionResult> RecordPayment(
         [FromBody] RecordPaymentRequest request)
     {
-        try
-        {
-            var userType = User.FindFirst("UserType")?.Value;
-            if(userType != "Admin")
-                return NotFound(new { message = "Illegal Entry" });
+        // try
+        // // {
+        //     var userType = User.FindFirst("UserType")?.Value;
+        //     if(userType != "Admin")
+        //         return NotFound(new { message = "Illegal Entry" });
             
             var tenantId = GetTenantIdFromToken();
             var result_view = await _invoiceService.GetInvoiceByIdAsync(request.InvoiceId);
@@ -170,10 +177,10 @@ public class InvoiceController : BaseController
             tenantId = GetAdminIdFromToken();
             var result = await _invoiceService.RecordPaymentAsync(request , tenantId);
             return Ok(result);
-        }
-        catch (Exception ex)
-        {
-            return BadRequest(new { message = ex.Message });
-        }
+        // }
+        // catch (Exception ex)
+        // {
+        //     return BadRequest(new { message = ex.Message });
+        // }
     }
 }

@@ -1,8 +1,9 @@
 using BillingPlatform.Application.Services; //
-using BillingPlatform.Application.Interfaces; //Corrected importion
+using BillingPlatform.Application.Interfaces; //
 using BillingPlatform.Infrastructure.Persistence; //
 using BillingPlatform.Infrastructure.Repositories; //
 using BillingPlatform.Domain.Interfaces; //
+using BillingPlatform.API.Middleware;
 using BillingPlatform.API.Services;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.EntityFrameworkCore.Diagnostics;
@@ -84,6 +85,17 @@ builder.Services.AddOpenApi();
 builder.Services.AddControllers();
 builder.Services.AddEndpointsApiExplorer();
 
+//---------------For Admin Only Access Setting-----------------------
+builder.Services.AddAuthorization(options =>
+{
+    options.AddPolicy("AdminOnly", policy =>
+        policy.RequireClaim("UserType", "Admin"));
+
+    options.AddPolicy("CustomerOnly", policy =>
+        policy.RequireClaim("UserType", "Customer"));
+});
+
+
 var app = builder.Build();
 
 
@@ -119,9 +131,13 @@ if (app.Environment.IsDevelopment())
     });
 }
 
+
 app.UseHttpsRedirection();
 app.UseAuthentication();
 app.UseAuthorization();
+
+app.UseMiddleware<ExceptionHandlingMiddleware>();
+
 
 app.UseHangfireDashboard("/hangfire");
 

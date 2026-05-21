@@ -1,6 +1,7 @@
 using BillingPlatform.Application.DTOs.Requests;
 using BillingPlatform.Application.Interfaces;
 using Microsoft.AspNetCore.Mvc;
+using Microsoft.AspNetCore.Authorization;
 
 namespace BillingPlatform.API.Controllers;
 
@@ -19,13 +20,14 @@ public class PlanController : BaseController
     /// Only Admin role can create plans
     /// </summary>
     [HttpPost]
+    [Authorize(Policy = "AdminOnly")]
     public async Task<IActionResult> CreatePlan([FromBody] CreatePlanRequest request)
     {
-        try
-        {
-            var userType = User.FindFirst("UserType")?.Value;
-            if(userType != "Admin")
-                return NotFound(new { message = "Illegal Entry" });
+        // try
+        // {
+            // var userType = User.FindFirst("UserType")?.Value;
+            // if(userType != "Admin")
+            //     return NotFound(new { message = "Illegal Entry" });
             
             // Enforce tenant isolation — use TenantId from token
             var TenantId = GetTenantIdFromToken();
@@ -34,11 +36,11 @@ public class PlanController : BaseController
 
             var result = await _planService.CreatePlanAsync(request , TenantId , AdminId);
             return Ok(result);
-        }
-        catch (Exception ex)
-        {
-            return BadRequest(new { message = ex.Message });
-        }
+        // }
+        // catch (Exception ex)
+        // {
+        //     return BadRequest(new { message = ex.Message });
+        // }
     }
 
     /// <summary>
@@ -47,16 +49,16 @@ public class PlanController : BaseController
     [HttpGet]
     public async Task<IActionResult> GetPlans()
     {
-        try
-        {
+        // try
+        // {
             var tenantId = GetTenantIdFromToken();
             var result = await _planService.GetPlansByTenantAsync(tenantId);
             return Ok(result);
-        }
-        catch (Exception ex)
-        {
-            return BadRequest(new { message = ex.Message });
-        }
+        // }
+        // catch (Exception ex)
+        // {
+        //     return BadRequest(new { message = ex.Message });
+        // }
     }
 
     /// <summary>
@@ -65,16 +67,16 @@ public class PlanController : BaseController
     [HttpGet("active")]
     public async Task<IActionResult> GetActivePlans()
     {
-        try
-        {
+        // try
+        // {
             var tenantId = GetTenantIdFromToken();
             var result = await _planService.GetActivePlansByTenantAsync(tenantId);
             return Ok(result);
-        }
-        catch (Exception ex)
-        {
-            return BadRequest(new { message = ex.Message });
-        }
+        // }
+        // catch (Exception ex)
+        // {
+        //     return BadRequest(new { message = ex.Message });
+        // }
     }
 
     /// <summary>
@@ -83,8 +85,8 @@ public class PlanController : BaseController
     [HttpGet("{planId}")]
     public async Task<IActionResult> GetPlanById(Guid planId)
     {
-        try
-        {
+        // try
+        // {
             var tenantId = GetTenantIdFromToken(); 
             var result = await _planService.GetPlanByIdAsync(planId);
             if (result == null)
@@ -92,25 +94,27 @@ public class PlanController : BaseController
             if (tenantId != result.TenantId)
                 return NotFound(new { message = "Plan Can't able to see by this login" });
             return Ok(result);
-        }
-        catch (Exception ex)
-        {
-            return BadRequest(new { message = ex.Message });
-        }
+        // }
+        // catch (Exception ex)
+        // {
+        //     return BadRequest(new { message = ex.Message });
+        // }
     }
 
     /// <summary>
     /// Update plan — does NOT affect existing subscriptions
     /// </summary>
     [HttpPut("{planId}")]
+    [Authorize(Policy = "AdminOnly")]
+
     public async Task<IActionResult> UpdatePlan(
         Guid planId, [FromBody] UpdatePlanRequest request)
     {
-        try
-        {
-            var userType = User.FindFirst("UserType")?.Value;
-            if(userType != "Admin")
-                return NotFound(new { message = "Illegal Entry" });
+        // try
+        // {
+            // var userType = User.FindFirst("UserType")?.Value;
+            // if(userType != "Admin")
+            //     return NotFound(new { message = "Illegal Entry" });
             
             var tenantId = GetTenantIdFromToken(); 
             var result_check = await _planService.GetPlanByIdAsync(planId);
@@ -121,11 +125,11 @@ public class PlanController : BaseController
             var adminId = GetAdminIdFromToken();
             var result = await _planService.UpdatePlanAsync(planId, request, adminId);
             return Ok(result);
-        }
-        catch (Exception ex)
-        {
-            return BadRequest(new { message = ex.Message });
-        }
+        // }
+        // catch (Exception ex)
+        // {
+        //     return BadRequest(new { message = ex.Message });
+        // }
     }
 
     /// <summary>
@@ -133,13 +137,15 @@ public class PlanController : BaseController
     /// Only Admin role can delete/retire plans
     /// </summary>
     [HttpPatch("{planId}/delete")]
+    [Authorize(Policy = "AdminOnly")]
+
     public async Task<IActionResult> RetirePlan(Guid planId)
     {
-        try
-        {
-            var userType = User.FindFirst("UserType")?.Value;
-            if(userType != "Admin")
-                return NotFound(new { message = "Illegal Entry" });
+        // try
+        // {
+            // var userType = User.FindFirst("UserType")?.Value;
+            // if(userType != "Admin")
+            //     return NotFound(new { message = "Illegal Entry" });
             
             var tenantId = GetTenantIdFromToken();
             var adminId = GetAdminIdFromToken();
@@ -152,11 +158,11 @@ public class PlanController : BaseController
             
             var result = await _planService.RetirePlanAsync(planId, adminId);
             return Ok(new { message = "Plan retired successfully.", success = result });
-        }
-        catch (Exception ex)
-        {
-            return BadRequest(new { message = ex.Message });
-        }
+        // }
+        // catch (Exception ex)
+        // {
+        //     return BadRequest(new { message = ex.Message });
+        // }
     }
 
     /// <summary>
@@ -164,13 +170,15 @@ public class PlanController : BaseController
     /// Only Admin role can reactivate plans
     /// </summary>
     [HttpPatch("{planId}/Reactive")]
+    [Authorize(Policy = "AdminOnly")]
+
     public async Task<IActionResult> ReActivePlan(Guid planId)
     {
-        try
-        {
-            var userType = User.FindFirst("UserType")?.Value;
-            if(userType != "Admin")
-                return NotFound(new { message = "Illegal Entry" });
+        // try
+        // {
+            // var userType = User.FindFirst("UserType")?.Value;
+            // if(userType != "Admin")
+            //     return NotFound(new { message = "Illegal Entry" });
             
             var tenantId = GetTenantIdFromToken();
             var adminId = GetAdminIdFromToken();
@@ -183,10 +191,10 @@ public class PlanController : BaseController
             
             var result = await _planService.ReActivePlanAsync(planId, adminId);
             return Ok(new { message = "Plan Re-Actived successfully.", success = result });
-        }
-        catch (Exception ex)
-        {
-            return BadRequest(new { message = ex.Message });
-        }
+        // }
+        // catch (Exception ex)
+        // {
+        //     return BadRequest(new { message = ex.Message });
+        // }
     }
 }

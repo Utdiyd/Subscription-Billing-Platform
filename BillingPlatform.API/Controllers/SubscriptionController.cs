@@ -1,6 +1,8 @@
 using BillingPlatform.Application.DTOs.Requests;
 using BillingPlatform.Application.Interfaces;
 using Microsoft.AspNetCore.Mvc;
+using Microsoft.AspNetCore.Authorization;
+
 
 namespace BillingPlatform.API.Controllers;
 
@@ -26,14 +28,15 @@ public class SubscriptionController : BaseController
     /// AutoRenewCycleCount is required when IsAutoRenew is true
     /// </summary>
     [HttpPost]
+    [Authorize(Policy = "CustomerOnly")]
     public async Task<IActionResult> CreateSubscription(
         [FromBody] CreateSubscriptionRequest request)
     {
-        try
-        {
-            var userType = User.FindFirst("UserType")?.Value;
-            if(userType != "Customer")
-                return NotFound(new { message = "Illegal Entry" });
+        // try
+        // {
+            // var userType = User.FindFirst("UserType")?.Value;
+            // if(userType != "Customer")
+            //     return Unauthorized(new { message = "Illegal Entry" });
             
             // Validate request
             if (request == null)
@@ -66,24 +69,26 @@ public class SubscriptionController : BaseController
             
             var result = await _subscriptionService.CreateSubscriptionAsync(request, adminId , tenantId , custom_is);
             return Ok(result);
-        }
-        catch (Exception ex)
-        {
-            return BadRequest(new { message = ex.Message });
-        }
+        // }
+        // catch (Exception ex)
+        // {
+        //     return BadRequest(new { message = ex.Message });
+        // }
     }
 
     /// <summary>
     /// Get subscription by ID
     /// </summary>
     [HttpGet("{subscriptionId}")]
+    [Authorize(Policy = "AdminOnly")]
+
     public async Task<IActionResult> GetSubscriptionById(Guid subscriptionId)
     {
-        try
-        {
-            var userType = User.FindFirst("UserType")?.Value;
-            if(userType != "Admin")
-                return NotFound(new { message = "Illegal Entry" });
+        // try
+        // {
+            // var userType = User.FindFirst("UserType")?.Value;
+            // if(userType != "Admin")
+            //     return Unauthorized(new { message = "Illegal Entry" });
             
             var TenantId = GetTenantIdFromToken();
             var result = await _subscriptionService
@@ -93,24 +98,26 @@ public class SubscriptionController : BaseController
             if (result.TenantId != TenantId)
                 return NotFound(new { message = "Subscription not found." });
             return Ok(result);
-        }
-        catch (Exception ex)
-        {
-            return BadRequest(new { message = ex.Message });
-        }
+        // }
+        // catch (Exception ex)
+        // {
+        //     return BadRequest(new { message = ex.Message });
+        // }
     }
 
     /// <summary>
     /// Get all subscriptions for a customer
     /// </summary>
     [HttpGet("customer/{customerId}")]
+    [Authorize(Policy = "AdminOnly")]
+
     public async Task<IActionResult> GetByCustomer(Guid customerId)
     {
-        try
-        {
-            var userType = User.FindFirst("UserType")?.Value;
-            if(userType != "Admin")
-                return NotFound(new { message = "Illegal Entry" });
+        // try
+        // {
+            // var userType = User.FindFirst("UserType")?.Value;
+            // if(userType != "Admin")
+            //     return Unauthorized(new { message = "Illegal Entry" });
             
             var tenantId = GetTenantIdFromToken();
             var result = await _subscriptionService
@@ -119,50 +126,54 @@ public class SubscriptionController : BaseController
                 return NotFound(new { message = "Subscription not found." });
             var filteredSub = result.Where(x => x.TenantId == tenantId).ToList();
             if (!filteredSub.Any())
-                return NotFound(new { message = "No Subscriptions access for this tenant." });
+                return Unauthorized(new { message = "No Subscriptions access for this tenant." });
             return Ok(filteredSub);
 
-        }
-        catch (Exception ex)
-        {
-            return BadRequest(new { message = ex.Message });
-        }
+        // }
+        // catch (Exception ex)
+        // {
+        //     return BadRequest(new { message = ex.Message });
+        // }
     }
 
     /// <summary>
     /// Get all subscriptions for the logged-in tenant
     /// </summary>
     [HttpGet]
+    [Authorize(Policy = "AdminOnly")]
+
     public async Task<IActionResult> GetByTenant()
     {
-        try
-        {
-            var userType = User.FindFirst("UserType")?.Value;
-            if(userType != "Admin")
-                return NotFound(new { message = "Illegal Entry" });
+        // try
+        // {
+            // var userType = User.FindFirst("UserType")?.Value;
+            // if(userType != "Admin")
+            //     return NotFound(new { message = "Illegal Entry" });
             
             var tenantId = GetTenantIdFromToken();
             var result = await _subscriptionService
                 .GetSubscriptionsByTenantAsync(tenantId);
             return Ok(result);
-        }
-        catch (Exception ex)
-        {
-            return BadRequest(new { message = ex.Message });
-        }
+        // }
+        // catch (Exception ex)
+        // {
+        //     return BadRequest(new { message = ex.Message });
+        // }
     }
 
     /// <summary>
     /// Cancel a subscription — writes CustomerPlanAudit
     /// </summary>
     [HttpPatch("{subscriptionId}/cancel")]
+    [Authorize(Policy = "AdminOnly")]
+
     public async Task<IActionResult> Cancel(Guid subscriptionId)
     {
-        try
-        {
-            var userType = User.FindFirst("UserType")?.Value;
-            if(userType != "Admin")
-                return NotFound(new { message = "Illegal Entry" });
+        // try
+        // {
+            // var userType = User.FindFirst("UserType")?.Value;
+            // if(userType != "Admin")
+            //     return Unauthorized(new { message = "Illegal Entry" });
             
             var tenantId = GetTenantIdFromToken();
             var sub_det = await _subscriptionService
@@ -176,24 +187,26 @@ public class SubscriptionController : BaseController
             var result = await _subscriptionService
                 .CancelSubscriptionAsync(subscriptionId, adminId);
             return Ok(result);
-        }
-        catch (Exception ex)
-        {
-            return BadRequest(new { message = ex.Message });
-        }
+        // }
+        // catch (Exception ex)
+        // {
+        //     return BadRequest(new { message = ex.Message });
+        // }
     }
 
     /// <summary>
     /// Suspend a subscription — writes CustomerPlanAudit
     /// </summary>
     [HttpPatch("{subscriptionId}/suspend")]
+    [Authorize(Policy = "AdminOnly")]
+
     public async Task<IActionResult> Suspend(Guid subscriptionId)
     {
-        try
-        {
-            var userType = User.FindFirst("UserType")?.Value;
-            if(userType != "Admin")
-                return NotFound(new { message = "Illegal Entry" });
+        // try
+        // {
+            // var userType = User.FindFirst("UserType")?.Value;
+            // if(userType != "Admin")
+            //     return Unauthorized(new { message = "Illegal Entry" });
             
             var tenantId = GetTenantIdFromToken();
             var sub_det = await _subscriptionService
@@ -206,24 +219,26 @@ public class SubscriptionController : BaseController
             var result = await _subscriptionService
                 .SuspendSubscriptionAsync(subscriptionId, adminId);
             return Ok(result);
-        }
-        catch (Exception ex)
-        {
-            return BadRequest(new { message = ex.Message });
-        }
+        // }
+        // catch (Exception ex)
+        // {
+        //     return BadRequest(new { message = ex.Message });
+        // }
     }
 
     /// <summary>
     /// Reactivate a suspended subscription — writes CustomerPlanAudit
     /// </summary>
     [HttpPatch("{subscriptionId}/reactivate")]
+    [Authorize(Policy = "AdminOnly")]
+
     public async Task<IActionResult> Reactivate(Guid subscriptionId)
     {
-        try
-        {
-            var userType = User.FindFirst("UserType")?.Value;
-            if(userType != "Admin")
-                return NotFound(new { message = "Illegal Entry" });
+        // try
+        // {
+            // var userType = User.FindFirst("UserType")?.Value;
+            // if(userType != "Admin")
+            //     return Unauthorized(new { message = "Illegal Entry" });
             
             var tenantId = GetTenantIdFromToken();
             var sub_det = await _subscriptionService
@@ -237,25 +252,27 @@ public class SubscriptionController : BaseController
             var result = await _subscriptionService
                 .ReactivateSubscriptionAsync(subscriptionId, adminId);
             return Ok(result);
-        }
-        catch (Exception ex)
-        {
-            return BadRequest(new { message = ex.Message });
-        }
+        // }
+        // catch (Exception ex)
+        // {
+        //     return BadRequest(new { message = ex.Message });
+        // }
     }
 
     /// <summary>
     /// Change plan (upgrade or downgrade) — writes CustomerPlanAudit
     /// </summary>
     [HttpPatch("{subscriptionId}/change-plan/{newPlanId}")]
+    [Authorize(Policy = "AdminOnly")]
+
     public async Task<IActionResult> ChangePlan(
         Guid subscriptionId, Guid newPlanId)
     {
-        try
-        {
-            var userType = User.FindFirst("UserType")?.Value;
-            if(userType != "Admin")
-                return NotFound(new { message = "Illegal Entry" });
+        // try
+        // {
+            // var userType = User.FindFirst("UserType")?.Value;
+            // if(userType != "Admin")
+            //     return Unauthorized(new { message = "Illegal Entry" });
             
             var tenantId = GetTenantIdFromToken();
             var sub_det = await _subscriptionService
@@ -269,10 +286,10 @@ public class SubscriptionController : BaseController
             var result = await _subscriptionService
                 .ChangePlanAsync(subscriptionId, newPlanId, adminId);
             return Ok(result);
-        }
-        catch (Exception ex)
-        {
-            return BadRequest(new { message = ex.Message });
-        }
+        // }
+        // catch (Exception ex)
+        // {
+        //     return BadRequest(new { message = ex.Message });
+        // }
     }
 }

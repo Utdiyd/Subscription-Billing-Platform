@@ -44,7 +44,7 @@ public class AdminService : IAdminService
             Name = request.Name,
             Email = request.Email,
             Contact = request.Contact,
-            // Hash the password — never store plain text
+            // Hash the password
             PasswordHash = BCrypt.Net.BCrypt.HashPassword(request.Password),
             Role = request.Role,
             TenantId = request.TenantId,

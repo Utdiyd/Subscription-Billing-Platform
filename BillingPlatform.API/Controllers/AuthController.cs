@@ -44,14 +44,14 @@ public class AuthController : ControllerBase
     [AllowAnonymous]
     public async Task<IActionResult> Register([FromBody] CreateAdminRequest request)
     {
-        try
-        {
+        // try
+        // {
             var result = await _adminService.CreateAdminAsync(request);
             return Ok(result);
-        }
-        catch (Exception ex)
-        {
-            return BadRequest(new { message = ex.Message });
-        }
+        // }
+        // catch (Exception ex)
+        // {
+        //     return BadRequest(new { message = ex.Message });
+        // }
     }
 }
